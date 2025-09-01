@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETF - Colégio Menino Jesus | Aventura Financeira Espacial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #2d1b69 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite alternate;
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .float { animation: float 3s ease-in-out infinite; }
+        .pulse { animation: pulse 2s ease-in-out infinite; }
+        .slide-in { animation: slideIn 0.5s ease-out; }
+        
+        .planet-button {
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .planet-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.6);
+        }
+        
+        .coin {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            border-radius: 50%;
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin: 0 2px;
+            animation: pulse 1s infinite;
+        }
+        
+        .monster {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius: 20px;
+            animation: float 2s ease-in-out infinite;
+        }
+        
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="relative z-10 min-h-screen">
+        <!-- Header -->
+        <header class="text-center py-6 px-4">
+            <h1 class="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-600 mb-2">
+                🚀 ETF - COLÉGIO MENINO JESUS
+            </h1>
+            <p class="text-xl text-cyan-300 font-bold">Aventura Financeira Espacial</p>
+            <div class="mt-4 flex justify-center items-center space-x-4">
+                <div class="bg-gray-800 px-4 py-2 rounded-full border-2 border-cyan-400">
+                    <span class="text-cyan-400 font-bold">Moedas: </span>
+                    <span id="coins" class="text-yellow-400 font-bold">0</span>
+                    <span class="coin"></span>
+                </div>
+                <div class="bg-gray-800 px-4 py-2 rounded-full border-2 border-purple-400">
+                    <span class="text-purple-400 font-bold">Nível: </span>
+                    <span id="level" class="text-white font-bold">1</span>
+                </div>
+                <div id="player-info" class="bg-gray-800 px-4 py-2 rounded-full border-2 border-green-400 hidden">
+                    <span class="text-green-400 font-bold">Jogador: </span>
+                    <span id="current-player" class="text-white font-bold"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Game Container -->
+        <div class="container mx-auto px-4 pb-8">
+            <!-- Welcome Screen -->
+            <div id="welcome-screen" class="text-center">
+                <div class="bg-gray-900 bg-opacity-80 rounded-3xl p-8 mb-8 border-2 border-cyan-400 max-w-4xl mx-auto">
+                    <div class="text-6xl mb-4 float">🛸</div>
+                    <h2 class="text-3xl font-bold text-cyan-400 mb-4">Bem-vindo, Explorador Financeiro!</h2>
+                    <p class="text-lg text-gray-300 mb-6 leading-relaxed">
+                        Você está prestes a embarcar em uma jornada épica através da galáxia financeira! 
+                        Visite diferentes planetas, aprenda sobre investimentos e prepare-se para enfrentar 
+                        o temível <span class="text-red-400 font-bold">MONSTRO COMEDOR DE MOEDAS</span>! 🦹‍♂️
+                    </p>
+                    
+                    <!-- Class Selection -->
+                    <div class="mb-6">
+                        <label class="block text-cyan-400 font-bold mb-3 text-lg">Selecione sua Turma:</label>
+                        <select id="class-select" class="bg-gray-800 border-2 border-cyan-400 rounded-full px-6 py-3 text-white text-center text-lg w-80 max-w-full focus:outline-none focus:border-purple-400 transition-all duration-300">
+                            <option value="">Escolha sua turma...</option>
+                            <option value="6A">6º Ano A</option>
+                            <option value="6B">6º Ano B</option>
+                            <option value="7A">7º Ano A</option>
+                            <option value="7B">7º Ano B</option>
+                            <option value="8A">8º Ano A</option>
+                            <option value="8B">8º Ano B</option>
+                            <option value="9A">9º Ano A</option>
+                            <option value="9B">9º Ano B</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Player Name -->
+                    <div class="mb-6">
+                        <input type="text" id="player-name" placeholder="Digite seu nome completo..." 
+                               class="bg-gray-800 border-2 border-cyan-400 rounded-full px-6 py-3 text-white text-center text-lg w-80 max-w-full focus:outline-none focus:border-purple-400 transition-all duration-300"
+                               maxlength="30">
+                    </div>
+                    
+                    <button onclick="startGame()" class="bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 text-white font-bold py-4 px-8 rounded-full text-xl transition-all duration-300 transform hover:scale-105 pulse">
+                        🚀 INICIAR AVENTURA
+                    </button>
+                    
+                    <div class="mt-6 space-x-4">
+                        <button onclick="showLeaderboard()" class="bg-gradient-to-r from-yellow-500 to-orange-600 hover:from-yellow-600 hover:to-orange-700 text-white font-bold py-3 px-6 rounded-full text-lg transition-all duration-300 transform hover:scale-105">
+                            🏆 VER RANKING
+                        </button>
+                        <button onclick="showTeacherDashboard()" class="bg-gradient-to-r from-green-500 to-teal-600 hover:from-green-600 hover:to-teal-700 text-white font-bold py-3 px-6 rounded-full text-lg transition-all duration-300 transform hover:scale-105">
+                            👨‍🏫 PAINEL DO PROFESSOR
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teacher Dashboard -->
+            <div id="teacher-dashboard" class="hidden">
+                <div class="max-w-7xl mx-auto">
+                    <div class="bg-gray-900 bg-opacity-90 rounded-3xl p-8 border-2 border-green-400">
+                        <div class="text-center mb-8">
+                            <div class="text-6xl mb-4">👨‍🏫</div>
+                            <h2 class="text-4xl font-bold text-green-400 mb-2">PAINEL DO PROFESSOR</h2>
+                            <p class="text-gray-300">Monitore o progresso de todos os seus alunos em tempo real</p>
+                        </div>
+                        
+                        <!-- Dashboard Tabs -->
+                        <div class="flex flex-wrap justify-center mb-6 space-x-2">
+                            <button onclick="showDashboardTab('overview')" class="tab-button active bg-gray-800 border-2 border-gray-600 px-4 py-2 rounded-full text-white font-bold transition-all duration-300" id="tab-overview">
+                                📊 Visão Geral
+                            </button>
+                            <button onclick="showDashboardTab('students')" class="tab-button bg-gray-800 border-2 border-gray-600 px-4 py-2 rounded-full text-white font-bold transition-all duration-300" id="tab-students">
+                                👥 Alunos
+                            </button>
+                            <button onclick="showDashboardTab('classes')" class="tab-button bg-gray-800 border-2 border-gray-600 px-4 py-2 rounded-full text-white font-bold transition-all duration-300" id="tab-classes">
+                                🏫 Por Turma
+                            </button>
+                            <button onclick="showDashboardTab('reports')" class="tab-button bg-gray-800 border-2 border-gray-600 px-4 py-2 rounded-full text-white font-bold transition-all duration-300" id="tab-reports">
+                                📈 Relatórios
+                            </button>
+                        </div>
+                        
+                        <!-- Dashboard Content -->
+                        <div id="dashboard-content">
+                            <!-- Content will be dynamically loaded here -->
+                        </div>
+                        
+                        <div class="text-center mt-8">
+                            <button onclick="hideTeacherDashboard()" class="bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 text-white font-bold py-3 px-6 rounded-full transition-all duration-300 transform hover:scale-105">
+                                Voltar ao Jogo 🚀
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Planet Selection -->
+            <div id="planet-selection" class="hidden">
+                <h2 class="text-3xl font-bold text-center text-cyan-400 mb-8">Escolha seu Destino Galáctico</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                    <div class="planet-button p-6 rounded-3xl text-center cursor-pointer border-2 border-purple-400" onclick="selectPlanet('planejamento')">
+                        <div class="text-5xl mb-3">🏠</div>
+                        <h3 class="text-xl font-bold text-white mb-2">Planeta Planejamento</h3>
+                        <p class="text-gray-300 text-sm">Aprenda sobre planejamento financeiro doméstico</p>
+                    </div>
+                    <div class="planet-button p-6 rounded-3xl text-center cursor-pointer border-2 border-purple-400" onclick="selectPlanet('renda-fixa')">
+                        <div class="text-5xl mb-3">🏦</div>
+                        <h3 class="text-xl font-bold text-white mb-2">Planeta Renda Fixa</h3>
+                        <p class="text-gray-300 text-sm">Descubra CDB, CDI e investimentos seguros</p>
+                    </div>
+                    <div class="planet-button p-6 rounded-3xl text-center cursor-pointer border-2 border-purple-400" onclick="selectPlanet('tesouro')">
+                        <div class="text-5xl mb-3">💎</div>
+                        <h3 class="text-xl font-bold text-white mb-2">Planeta Tesourus</h3>
+                        <p class="text-gray-300 text-sm">Explore Tesouro Direto e Tesouro Selic</p>
+                    </div>
+                    <div class="planet-button p-6 rounded-3xl text-center cursor-pointer border-2 border-purple-400" onclick="selectPlanet('renda-variavel')">
+                        <div class="text-5xl mb-3">📈</div>
+                        <h3 class="text-xl font-bold text-white mb-2">Planeta Variável</h3>
+                        <p class="text-gray-300 text-sm">Aventure-se no mundo das ações</p>
+                    </div>
+                    <div class="planet-button p-6 rounded-3xl text-center cursor-pointer border-2 border-purple-400" onclick="selectPlanet('fundos')">
+                        <div class="text-5xl mb-3">🎯</div>
+                        <h3 class="text-xl font-bold text-white mb-2">Planeta Fundos</h3>
+                        <p class="text-gray-300 text-sm">Conheça os fundos de investimento</p>
+                    </div>
+                    <div class="planet-button p-6 rounded-3xl text-center cursor-pointer border-2 border-red-400 monster" onclick="selectPlanet('boss')" id="boss-planet" style="display: none;">
+                        <div class="text-5xl mb-3">👹</div>
+                        <h3 class="text-xl font-bold text-white mb-2">Covil do Monstro</h3>
+                        <p class="text-gray-300 text-sm">Enfrente o Comedor de Moedas!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quiz-screen" class="hidden">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-gray-900 bg-opacity-90 rounded-3xl p-8 border-2 border-cyan-400">
+                        <div class="text-center mb-6">
+                            <div id="planet-icon" class="text-6xl mb-4"></div>
+                            <h2 id="planet-name" class="text-3xl font-bold text-cyan-400 mb-2"></h2>
+                            <p id="planet-description" class="text-gray-300"></p>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <div class="bg-gray-800 rounded-full h-4 mb-2">
+                                <div id="progress-bar" class="bg-gradient-to-r from-cyan-500 to-purple-600 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <p class="text-center text-gray-400">Pergunta <span id="question-number">1</span> de <span id="total-questions">5</span></p>
+                        </div>
+
+                        <div class="mb-8">
+                            <h3 id="question-text" class="text-xl font-bold text-white mb-6 leading-relaxed"></h3>
+                            <div id="options-container" class="space-y-4"></div>
+                        </div>
+
+                        <div id="feedback" class="hidden mb-6 p-4 rounded-xl"></div>
+                        
+                        <div class="text-center">
+                            <button id="next-button" class="hidden bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 text-white font-bold py-3 px-6 rounded-full transition-all duration-300 transform hover:scale-105" onclick="nextQuestion()">
+                                Próxima Pergunta 🚀
+                            </button>
+                            <button onclick="backToPlanets()" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-6 rounded-full ml-4 transition-all duration-300">
+                                Voltar aos Planetas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard Screen -->
+            <div id="leaderboard-screen" class="hidden">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-gray-900 bg-opacity-90 rounded-3xl p-8 border-2 border-yellow-400">
+                        <div class="text-center mb-8">
+                            <div class="text-6xl mb-4 float">🏆</div>
+                            <h2 class="text-4xl font-bold text-yellow-400 mb-2">RANKING GALÁCTICO</h2>
+                            <p class="text-gray-300">Os maiores exploradores financeiros da galáxia!</p>
+                        </div>
+                        
+                        <!-- Leaderboard Tabs -->
+                        <div class="flex justify-center mb-6 space-x-2">
+                            <button onclick="showLeaderboardTab('global')" class="tab-button active bg-gray-800 border-2 border-gray-600 px-4 py-2 rounded-full text-white font-bold transition-all duration-300" id="leaderboard-tab-global">
+                                🌍 Global
+                            </button>
+                            <button onclick="showLeaderboardTab('class')" class="tab-button bg-gray-800 border-2 border-gray-600 px-4 py-2 rounded-full text-white font-bold transition-all duration-300" id="leaderboard-tab-class">
+                                🏫 Por Turma
+                            </button>
+                        </div>
+                        
+                        <div id="leaderboard-content" class="space-y-4 mb-8">
+                            <!-- Leaderboard entries will be inserted here -->
+                        </div>
+                        
+                        <div class="text-center">
+                            <button onclick="hideLeaderboard()" class="bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 text-white font-bold py-3 px-6 rounded-full transition-all duration-300 transform hover:scale-105">
+                                Voltar ao Jogo 🚀
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Victory Screen -->
+            <div id="victory-screen" class="hidden text-center">
+                <div class="bg-gray-900 bg-opacity-90 rounded-3xl p-8 border-2 border-green-400 max-w-4xl mx-auto">
+                    <div class="text-8xl mb-6 float">🏆</div>
+                    <h2 class="text-4xl font-bold text-green-400 mb-4">PARABÉNS, <span id="victory-player-name">HERÓI</span>!</h2>
+                    <p class="text-xl text-gray-300 mb-4">
+                        Você derrotou o Monstro Comedor de Moedas e se tornou um verdadeiro mestre das finanças! 
+                        Agora você possui o conhecimento para fazer suas moedas crescerem de forma inteligente! 💰
+                    </p>
+                    <div class="bg-gray-800 rounded-xl p-4 mb-6 border-2 border-green-400">
+                        <h3 class="text-xl font-bold text-green-400 mb-2">Sua Pontuação Final:</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                            <div>
+                                <div class="text-2xl font-bold text-yellow-400" id="final-coins">0</div>
+                                <div class="text-gray-300">Moedas Coletadas</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-purple-400" id="final-level">0</div>
+                                <div class="text-gray-300">Nível Alcançado</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-cyan-400" id="final-time">0</div>
+                                <div class="text-gray-300">Tempo (min)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-6xl mb-4">🎉✨🚀✨🎉</div>
+                    <div class="space-x-4">
+                        <button onclick="showLeaderboard()" class="bg-gradient-to-r from-yellow-500 to-orange-600 hover:from-yellow-600 hover:to-orange-700 text-white font-bold py-3 px-6 rounded-full text-lg transition-all duration-300 transform hover:scale-105">
+                            🏆 Ver Ranking
+                        </button>
+                        <button onclick="restartGame()" class="bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white font-bold py-4 px-8 rounded-full text-xl transition-all duration-300 transform hover:scale-105 pulse">
+                            Jogar Novamente 🔄
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            coins: 0,
+            level: 1,
+            currentPlanet: '',
+            currentQuestionIndex: 0,
+            completedPlanets: [],
+            questions: [],
+            playerName: '',
+            playerClass: '',
+            startTime: null,
+            endTime: null,
+            currentSession: null
+        };
+
+        // Central Database (stored in localStorage)
+        let centralDB = JSON.parse(localStorage.getItem('etf-central-db')) || {
+            students: [],
+            sessions: [],
+            leaderboard: []
+        };
+
+        // Questions Database
+        const questionsDB = {
+            'planejamento': [
+                {
+                    question: "Qual é o primeiro passo para um bom planejamento financeiro?",
+                    options: ["Investir em ações", "Fazer um orçamento mensal", "Comprar um carro", "Pedir empréstimo"],
+                    correct: 1,
+                    explanation: "Fazer um orçamento mensal é fundamental para controlar gastos e planejar o futuro!"
+                },
+                {
+                    question: "O que significa 'reserva de emergência'?",
+                    options: ["Dinheiro para compras", "Valor guardado para imprevistos", "Investimento arriscado", "Dinheiro emprestado"],
+                    correct: 1,
+                    explanation: "A reserva de emergência é essencial para situações inesperadas como desemprego ou problemas de saúde!"
+                },
+                {
+                    question: "Qual porcentagem da renda deve ser destinada à reserva de emergência?",
+                    options: ["5%", "10-20%", "50%", "100%"],
+                    correct: 1,
+                    explanation: "Especialistas recomendam guardar entre 10-20% da renda para formar uma boa reserva!"
+                },
+                {
+                    question: "O que é mais importante no planejamento familiar?",
+                    options: ["Gastar tudo", "Equilibrar gastos e poupança", "Só investir", "Não planejar"],
+                    correct: 1,
+                    explanation: "O equilíbrio entre gastos necessários e poupança é a chave do sucesso financeiro!"
+                },
+                {
+                    question: "Quando devemos revisar nosso planejamento financeiro?",
+                    options: ["Nunca", "Apenas no final do ano", "Mensalmente", "Só quando há problemas"],
+                    correct: 2,
+                    explanation: "Revisar mensalmente ajuda a manter o controle e fazer ajustes necessários!"
+                }
+            ],
+            'renda-fixa': [
+                {
+                    question: "O que caracteriza um investimento de renda fixa?",
+                    options: ["Rendimento variável", "Rendimento previsível", "Alto risco", "Sem rendimento"],
+                    correct: 1,
+                    explanation: "Renda fixa oferece rendimentos mais previsíveis e menor risco!"
+                },
+                {
+                    question: "O que significa CDB?",
+                    options: ["Conta de Depósito Bancário", "Certificado de Depósito Bancário", "Cartão de Débito Bancário", "Centro de Dados Bancários"],
+                    correct: 1,
+                    explanation: "CDB é um título emitido pelos bancos para captar recursos dos investidores!"
+                },
+                {
+                    question: "O que é CDI?",
+                    options: ["Taxa de juros entre bancos", "Tipo de conta", "Cartão de crédito", "Moeda estrangeira"],
+                    correct: 0,
+                    explanation: "CDI é a taxa de juros das operações entre bancos, usada como referência!"
+                },
+                {
+                    question: "Qual a principal vantagem da renda fixa?",
+                    options: ["Alto risco", "Segurança e previsibilidade", "Rendimento variável", "Liquidez zero"],
+                    correct: 1,
+                    explanation: "A renda fixa oferece mais segurança e previsibilidade nos rendimentos!"
+                },
+                {
+                    question: "CDB é garantido por qual órgão?",
+                    options: ["Banco Central", "FGC (Fundo Garantidor de Créditos)", "Receita Federal", "Polícia Federal"],
+                    correct: 1,
+                    explanation: "O FGC garante investimentos em CDB até R$ 250.000 por CPF por instituição!"
+                }
+            ],
+            'tesouro': [
+                {
+                    question: "Qual a principal diferença entre Tesouro Direto e Tesouro Selic?",
+                    options: ["Tesouro Direto tem liquidez diária", "Tesouro Selic acompanha a taxa básica de juros", "Tesouro Direto é isento de imposto", "Tesouro Selic é renda variável"],
+                    correct: 1,
+                    explanation: "Tesouro Selic acompanha a taxa Selic, a taxa básica de juros da economia!"
+                },
+                {
+                    question: "Quem emite os títulos do Tesouro Direto?",
+                    options: ["Bancos privados", "Governo Federal", "Empresas", "Prefeituras"],
+                    correct: 1,
+                    explanation: "O Tesouro Direto é um programa do Governo Federal para venda de títulos públicos!"
+                },
+                {
+                    question: "Qual o valor mínimo para investir no Tesouro Direto?",
+                    options: ["R$ 1.000", "R$ 100", "R$ 30", "R$ 10.000"],
+                    correct: 2,
+                    explanation: "É possível investir no Tesouro Direto a partir de aproximadamente R$ 30!"
+                },
+                {
+                    question: "O que acontece se você vender um título do Tesouro antes do vencimento?",
+                    options: ["Perde todo o dinheiro", "Recebe pelo preço de mercado", "Não pode vender", "Paga multa"],
+                    correct: 1,
+                    explanation: "Você pode vender antes do vencimento, mas receberá pelo preço de mercado do momento!"
+                },
+                {
+                    question: "Qual título é melhor para reserva de emergência?",
+                    options: ["Tesouro IPCA+", "Tesouro Prefixado", "Tesouro Selic", "Tesouro eDuc+"],
+                    correct: 2,
+                    explanation: "Tesouro Selic é ideal para reserva de emergência por sua liquidez e baixo risco!"
+                }
+            ],
+            'renda-variavel': [
+                {
+                    question: "O que caracteriza a renda variável?",
+                    options: ["Rendimento garantido", "Rendimento imprevisível", "Sem risco", "Rendimento fixo"],
+                    correct: 1,
+                    explanation: "Na renda variável, os rendimentos podem variar e não são garantidos!"
+                },
+                {
+                    question: "O que são ações?",
+                    options: ["Empréstimos", "Partes de uma empresa", "Títulos do governo", "Conta bancária"],
+                    correct: 1,
+                    explanation: "Ações representam pequenas partes (frações) de uma empresa!"
+                },
+                {
+                    question: "Onde são negociadas as ações no Brasil?",
+                    options: ["Banco Central", "B3 (Bolsa de Valores)", "Receita Federal", "Caixa Econômica"],
+                    correct: 1,
+                    explanation: "A B3 é a bolsa de valores oficial do Brasil onde as ações são negociadas!"
+                },
+                {
+                    question: "O que significa 'dividendos'?",
+                    options: ["Taxa de corretagem", "Parte do lucro distribuída aos acionistas", "Imposto sobre ações", "Valor da ação"],
+                    correct: 1,
+                    explanation: "Dividendos são a parte dos lucros da empresa distribuída aos acionistas!"
+                },
+                {
+                    question: "Qual o principal risco da renda variável?",
+                    options: ["Não ter liquidez", "Perder dinheiro", "Não render nada", "Ser ilegal"],
+                    correct: 1,
+                    explanation: "O principal risco é a possibilidade de perder dinheiro devido às oscilações do mercado!"
+                }
+            ],
+            'fundos': [
+                {
+                    question: "O que é um fundo de investimento?",
+                    options: ["Conta bancária", "Conjunto de investidores com objetivos similares", "Empréstimo", "Seguro"],
+                    correct: 1,
+                    explanation: "Fundo de investimento reúne recursos de vários investidores para aplicar em diversos ativos!"
+                },
+                {
+                    question: "Quem administra um fundo de investimento?",
+                    options: ["O próprio investidor", "Gestor profissional", "Governo", "Banco Central"],
+                    correct: 1,
+                    explanation: "Um gestor profissional toma as decisões de investimento do fundo!"
+                },
+                {
+                    question: "O que são cotas de um fundo?",
+                    options: ["Partes do fundo que você possui", "Taxa de administração", "Rendimento", "Imposto"],
+                    correct: 0,
+                    explanation: "Cotas representam sua participação no fundo de investimento!"
+                },
+                {
+                    question: "Qual a principal vantagem dos fundos?",
+                    options: ["Rendimento garantido", "Diversificação profissional", "Sem taxa", "Risco zero"],
+                    correct: 1,
+                    explanation: "Fundos oferecem diversificação e gestão profissional, mesmo com pouco dinheiro!"
+                },
+                {
+                    question: "O que é taxa de administração?",
+                    options: ["Rendimento do fundo", "Custo para manter o fundo", "Imposto do governo", "Valor da cota"],
+                    correct: 1,
+                    explanation: "Taxa de administração é o custo cobrado para gerir e administrar o fundo!"
+                }
+            ],
+            'boss': [
+                {
+                    question: "👹 O Monstro pergunta: 'Qual investimento é melhor para sua reserva de emergência?'",
+                    options: ["Ações de empresas", "Tesouro Selic", "Criptomoedas", "Empréstimo para amigos"],
+                    correct: 1,
+                    explanation: "Tesouro Selic é perfeito para reserva de emergência: seguro, líquido e rentável!"
+                },
+                {
+                    question: "👹 'Se você tem R$ 1000, quanto deve guardar para emergências?'",
+                    options: ["R$ 0", "R$ 100-200", "R$ 500", "R$ 1000"],
+                    correct: 1,
+                    explanation: "Entre 10-20% da renda deve ir para a reserva de emergência!"
+                },
+                {
+                    question: "👹 'O que fazer ANTES de investir em renda variável?'",
+                    options: ["Pedir empréstimo", "Ter reserva de emergência", "Comprar um carro", "Gastar tudo"],
+                    correct: 1,
+                    explanation: "Sempre tenha sua reserva de emergência antes de investir em ativos mais arriscados!"
+                },
+                {
+                    question: "👹 'Qual a melhor estratégia contra a inflação?'",
+                    options: ["Guardar dinheiro no colchão", "Diversificar investimentos", "Gastar tudo rapidamente", "Só usar poupança"],
+                    correct: 1,
+                    explanation: "Diversificar entre diferentes tipos de investimento protege contra a inflação!"
+                },
+                {
+                    question: "👹 'PERGUNTA FINAL: O que é mais importante para vencer na vida financeira?'",
+                    options: ["Sorte", "Educação financeira e disciplina", "Dinheiro dos pais", "Não planejar nada"],
+                    correct: 1,
+                    explanation: "🎉 VOCÊ VENCEU! Educação financeira e disciplina são as armas mais poderosas contra qualquer monstro financeiro!"
+                }
+            ]
+        };
+
+        const planetInfo = {
+            'planejamento': { icon: '🏠', name: 'Planeta Planejamento', description: 'Aprenda os fundamentos do planejamento financeiro!' },
+            'renda-fixa': { icon: '🏦', name: 'Planeta Renda Fixa', description: 'Descubra investimentos seguros e previsíveis!' },
+            'tesouro': { icon: '💎', name: 'Planeta Tesourus', description: 'Explore os tesouros do governo brasileiro!' },
+            'renda-variavel': { icon: '📈', name: 'Planeta Variável', description: 'Aventure-se no mundo das ações!' },
+            'fundos': { icon: '🎯', name: 'Planeta Fundos', description: 'Conheça o poder da gestão profissional!' },
+            'boss': { icon: '👹', name: 'Covil do Monstro', description: 'Enfrente o Comedor de Moedas!' }
+        };
+
+        // Initialize stars
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 2 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Database Functions
+        function saveToDatabase() {
+            localStorage.setItem('etf-central-db', JSON.stringify(centralDB));
+        }
+
+        function addStudentSession(studentData) {
+            const sessionId = Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            
+            const session = {
+                id: sessionId,
+                name: studentData.name,
+                class: studentData.class,
+                startTime: studentData.startTime,
+                endTime: studentData.endTime,
+                coins: studentData.coins,
+                level: studentData.level,
+                completedPlanets: studentData.completedPlanets,
+                score: studentData.score,
+                playTime: studentData.playTime,
+                date: new Date().toLocaleDateString('pt-BR'),
+                timestamp: new Date().toISOString()
+            };
+            
+            centralDB.sessions.push(session);
+            
+            // Update or add student
+            const existingStudent = centralDB.students.find(s => s.name === studentData.name && s.class === studentData.class);
+            if (existingStudent) {
+                if (studentData.score > existingStudent.bestScore) {
+                    existingStudent.bestScore = studentData.score;
+                    existingStudent.bestSession = sessionId;
+                }
+                existingStudent.totalSessions++;
+                existingStudent.lastPlayed = new Date().toISOString();
+            } else {
+                centralDB.students.push({
+                    name: studentData.name,
+                    class: studentData.class,
+                    bestScore: studentData.score,
+                    bestSession: sessionId,
+                    totalSessions: 1,
+                    firstPlayed: new Date().toISOString(),
+                    lastPlayed: new Date().toISOString()
+                });
+            }
+            
+            // Update leaderboard
+            updateLeaderboard();
+            saveToDatabase();
+            
+            return sessionId;
+        }
+
+        function updateLeaderboard() {
+            centralDB.leaderboard = centralDB.students
+                .map(student => {
+                    const bestSession = centralDB.sessions.find(s => s.id === student.bestSession);
+                    return {
+                        ...student,
+                        ...bestSession
+                    };
+                })
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 50); // Keep top 50
+        }
+
+        function startGame() {
+            const playerName = document.getElementById('player-name').value.trim();
+            const playerClass = document.getElementById('class-select').value;
+            
+            if (!playerName) {
+                alert('Por favor, digite seu nome completo! 🚀');
+                return;
+            }
+            
+            if (!playerClass) {
+                alert('Por favor, selecione sua turma! 🏫');
+                return;
+            }
+            
+            gameState.playerName = playerName;
+            gameState.playerClass = playerClass;
+            gameState.startTime = new Date();
+            
+            // Create session ID
+            gameState.currentSession = Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('planet-selection').classList.remove('hidden');
+            document.getElementById('player-info').classList.remove('hidden');
+            document.getElementById('current-player').textContent = `${playerName} (${playerClass})`;
+            
+            updateUI();
+        }
+
+        function selectPlanet(planet) {
+            gameState.currentPlanet = planet;
+            gameState.questions = [...questionsDB[planet]];
+            gameState.currentQuestionIndex = 0;
+            
+            document.getElementById('planet-selection').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            
+            setupQuiz();
+            showQuestion();
+        }
+
+        function setupQuiz() {
+            const info = planetInfo[gameState.currentPlanet];
+            document.getElementById('planet-icon').textContent = info.icon;
+            document.getElementById('planet-name').textContent = info.name;
+            document.getElementById('planet-description').textContent = info.description;
+            document.getElementById('total-questions').textContent = gameState.questions.length;
+        }
+
+        function showQuestion() {
+            const question = gameState.questions[gameState.currentQuestionIndex];
+            const progress = ((gameState.currentQuestionIndex + 1) / gameState.questions.length) * 100;
+            
+            document.getElementById('question-number').textContent = gameState.currentQuestionIndex + 1;
+            document.getElementById('progress-bar').style.width = progress + '%';
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('next-button').classList.add('hidden');
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'w-full p-4 text-left bg-gray-800 hover:bg-gray-700 border-2 border-gray-600 hover:border-cyan-400 rounded-xl transition-all duration-300 transform hover:scale-105';
+                button.innerHTML = `<span class="font-bold text-cyan-400">${String.fromCharCode(65 + index)})</span> <span class="text-white">${option}</span>`;
+                button.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedIndex) {
+            const question = gameState.questions[gameState.currentQuestionIndex];
+            const options = document.querySelectorAll('#options-container button');
+            const feedback = document.getElementById('feedback');
+            
+            // Disable all options
+            options.forEach(option => option.disabled = true);
+            
+            if (selectedIndex === question.correct) {
+                options[selectedIndex].classList.add('bg-green-600', 'border-green-400');
+                feedback.className = 'p-4 rounded-xl bg-green-900 border-2 border-green-400 slide-in';
+                feedback.innerHTML = `<div class="text-green-400 font-bold text-lg mb-2">🎉 Correto!</div><p class="text-gray-300">${question.explanation}</p>`;
+                gameState.coins += 10;
+                
+                // Add coin animation
+                const coinAnimation = document.createElement('div');
+                coinAnimation.className = 'fixed top-20 right-20 text-4xl z-50 animate-bounce';
+                coinAnimation.textContent = '+10 🪙';
+                coinAnimation.style.color = '#ffd700';
+                document.body.appendChild(coinAnimation);
+                setTimeout(() => coinAnimation.remove(), 2000);
+                
+            } else {
+                options[selectedIndex].classList.add('bg-red-600', 'border-red-400');
+                options[question.correct].classList.add('bg-green-600', 'border-green-400');
+                feedback.className = 'p-4 rounded-xl bg-red-900 border-2 border-red-400 slide-in';
+                feedback.innerHTML = `<div class="text-red-400 font-bold text-lg mb-2">❌ Ops! Tente novamente!</div><p class="text-gray-300">${question.explanation}</p>`;
+            }
+            
+            feedback.classList.remove('hidden');
+            document.getElementById('next-button').classList.remove('hidden');
+            updateUI();
+        }
+
+        function nextQuestion() {
+            gameState.currentQuestionIndex++;
+            
+            if (gameState.currentQuestionIndex >= gameState.questions.length) {
+                completePlanet();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function completePlanet() {
+            if (!gameState.completedPlanets.includes(gameState.currentPlanet)) {
+                gameState.completedPlanets.push(gameState.currentPlanet);
+                gameState.level++;
+                gameState.coins += 50; // Bonus for completing planet
+            }
+            
+            if (gameState.currentPlanet === 'boss') {
+                showVictory();
+            } else {
+                backToPlanets();
+                
+                // Show boss planet if all regular planets completed
+                if (gameState.completedPlanets.length >= 5) {
+                    document.getElementById('boss-planet').style.display = 'block';
+                }
+            }
+        }
+
+        function backToPlanets() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('planet-selection').classList.remove('hidden');
+            updateCompletedPlanets();
+        }
+
+        function updateCompletedPlanets() {
+            const planetButtons = document.querySelectorAll('.planet-button');
+            planetButtons.forEach((button, index) => {
+                const planetKeys = ['planejamento', 'renda-fixa', 'tesouro', 'renda-variavel', 'fundos'];
+                if (index < planetKeys.length && gameState.completedPlanets.includes(planetKeys[index])) {
+                    button.classList.add('bg-green-600', 'border-green-400');
+                    if (!button.querySelector('.completion-check')) {
+                        const checkmark = document.createElement('div');
+                        checkmark.className = 'text-2xl mt-2 completion-check';
+                        checkmark.textContent = '✅';
+                        button.appendChild(checkmark);
+                    }
+                }
+            });
+        }
+
+        function showVictory() {
+            gameState.endTime = new Date();
+            const playTime = Math.round((gameState.endTime - gameState.startTime) / 60000); // minutes
+            
+            // Calculate score
+            const score = gameState.coins + (gameState.level * 10) - playTime;
+            
+            // Save to central database
+            const sessionId = addStudentSession({
+                name: gameState.playerName,
+                class: gameState.playerClass,
+                startTime: gameState.startTime,
+                endTime: gameState.endTime,
+                coins: gameState.coins,
+                level: gameState.level,
+                completedPlanets: gameState.completedPlanets,
+                score: score,
+                playTime: playTime
+            });
+            
+            // Update victory screen
+            document.getElementById('victory-player-name').textContent = gameState.playerName.toUpperCase();
+            document.getElementById('final-coins').textContent = gameState.coins;
+            document.getElementById('final-level').textContent = gameState.level;
+            document.getElementById('final-time').textContent = playTime;
+            
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('victory-screen').classList.remove('hidden');
+        }
+
+        // Leaderboard Functions
+        function showLeaderboard() {
+            showLeaderboardTab('global');
+            
+            // Hide current screen and show leaderboard
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('planet-selection').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('victory-screen').classList.add('hidden');
+            document.getElementById('teacher-dashboard').classList.add('hidden');
+            document.getElementById('leaderboard-screen').classList.remove('hidden');
+        }
+
+        function showLeaderboardTab(tab) {
+            // Update tab buttons
+            document.querySelectorAll('#leaderboard-screen .tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`leaderboard-tab-${tab}`).classList.add('active');
+            
+            const content = document.getElementById('leaderboard-content');
+            
+            if (tab === 'global') {
+                displayGlobalLeaderboard(content);
+            } else if (tab === 'class') {
+                displayClassLeaderboard(content);
+            }
+        }
+
+        function displayGlobalLeaderboard(content) {
+            if (centralDB.leaderboard.length === 0) {
+                content.innerHTML = `
+                    <div class="text-center py-8">
+                        <div class="text-4xl mb-4">🌌</div>
+                        <p class="text-gray-400 text-lg">Nenhum explorador registrado ainda!</p>
+                        <p class="text-gray-500">Seja o primeiro a completar a aventura!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            content.innerHTML = centralDB.leaderboard.map((player, index) => {
+                const position = index + 1;
+                let medal = '';
+                let borderColor = 'border-gray-600';
+                
+                if (position === 1) {
+                    medal = '🥇';
+                    borderColor = 'border-yellow-400';
+                } else if (position === 2) {
+                    medal = '🥈';
+                    borderColor = 'border-gray-400';
+                } else if (position === 3) {
+                    medal = '🥉';
+                    borderColor = 'border-orange-400';
+                } else {
+                    medal = `#${position}`;
+                }
+                
+                return `
+                    <div class="bg-gray-800 rounded-xl p-4 border-2 ${borderColor} flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <div class="text-2xl font-bold w-12 text-center">${medal}</div>
+                            <div>
+                                <div class="text-lg font-bold text-white">${player.name}</div>
+                                <div class="text-sm text-gray-400">${player.class} • ${player.date}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-lg font-bold text-cyan-400">${player.score} pts</div>
+                            <div class="text-sm text-gray-400">
+                                ${player.coins} moedas • Nível ${player.level} • ${player.playTime}min
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function displayClassLeaderboard(content) {
+            const classes = [...new Set(centralDB.leaderboard.map(p => p.class))].sort();
+            
+            if (classes.length === 0) {
+                content.innerHTML = `
+                    <div class="text-center py-8">
+                        <div class="text-4xl mb-4">🏫</div>
+                        <p class="text-gray-400 text-lg">Nenhuma turma registrada ainda!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            content.innerHTML = classes.map(className => {
+                const classPlayers = centralDB.leaderboard.filter(p => p.class === className).slice(0, 5);
+                
+                return `
+                    <div class="bg-gray-800 rounded-xl p-4 border-2 border-purple-400 mb-4">
+                        <h3 class="text-xl font-bold text-purple-400 mb-3">🏫 ${className}</h3>
+                        <div class="space-y-2">
+                            ${classPlayers.map((player, index) => `
+                                <div class="flex justify-between items-center bg-gray-700 rounded-lg p-3">
+                                    <div class="flex items-center space-x-3">
+                                        <span class="text-lg font-bold w-8">${index + 1}º</span>
+                                        <span class="text-white font-bold">${player.name}</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-cyan-400 font-bold">${player.score} pts</div>
+                                        <div class="text-xs text-gray-400">${player.coins} moedas</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function hideLeaderboard() {
+            document.getElementById('leaderboard-screen').classList.add('hidden');
+            document.getElementById('welcome-screen').classList.remove('hidden');
+        }
+
+        // Teacher Dashboard Functions
+        function showTeacherDashboard() {
+            showDashboardTab('overview');
+            
+            // Hide current screen and show dashboard
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('planet-selection').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('victory-screen').classList.add('hidden');
+            document.getElementById('leaderboard-screen').classList.add('hidden');
+            document.getElementById('teacher-dashboard').classList.remove('hidden');
+        }
+
+        function showDashboardTab(tab) {
+            // Update tab buttons
+            document.querySelectorAll('#teacher-dashboard .tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            
+            const content = document.getElementById('dashboard-content');
+            
+            switch(tab) {
+                case 'overview':
+                    displayOverview(content);
+                    break;
+                case 'students':
+                    displayStudents(content);
+                    break;
+                case 'classes':
+                    displayClasses(content);
+                    break;
+                case 'reports':
+                    displayReports(content);
+                    break;
+            }
+        }
+
+        function displayOverview(content) {
+            const totalStudents = centralDB.students.length;
+            const totalSessions = centralDB.sessions.length;
+            const avgScore = totalSessions > 0 ? Math.round(centralDB.sessions.reduce((sum, s) => sum + s.score, 0) / totalSessions) : 0;
+            const completionRate = totalSessions > 0 ? Math.round((centralDB.sessions.filter(s => s.completedPlanets.length >= 5).length / totalSessions) * 100) : 0;
+            
+            content.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-gray-800 rounded-xl p-6 border-2 border-cyan-400 text-center">
+                        <div class="text-3xl font-bold text-cyan-400">${totalStudents}</div>
+                        <div class="text-gray-300">Alunos Únicos</div>
+                    </div>
+                    <div class="bg-gray-800 rounded-xl p-6 border-2 border-purple-400 text-center">
+                        <div class="text-3xl font-bold text-purple-400">${totalSessions}</div>
+                        <div class="text-gray-300">Sessões Totais</div>
+                    </div>
+                    <div class="bg-gray-800 rounded-xl p-6 border-2 border-yellow-400 text-center">
+                        <div class="text-3xl font-bold text-yellow-400">${avgScore}</div>
+                        <div class="text-gray-300">Pontuação Média</div>
+                    </div>
+                    <div class="bg-gray-800 rounded-xl p-6 border-2 border-green-400 text-center">
+                        <div class="text-3xl font-bold text-green-400">${completionRate}%</div>
+                        <div class="text-gray-300">Taxa de Conclusão</div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-800 rounded-xl p-6 border-2 border-blue-400">
+                    <h3 class="text-xl font-bold text-blue-400 mb-4">📊 Atividade Recente</h3>
+                    <div class="space-y-3">
+                        ${centralDB.sessions.slice(-10).reverse().map(session => `
+                            <div class="flex justify-between items-center bg-gray-700 rounded-lg p-3">
+                                <div>
+                                    <span class="text-white font-bold">${session.name}</span>
+                                    <span class="text-gray-400">(${session.class})</span>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-cyan-400 font-bold">${session.score} pts</div>
+                                    <div class="text-xs text-gray-400">${session.date}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayStudents(content) {
+            if (centralDB.students.length === 0) {
+                content.innerHTML = `
+                    <div class="text-center py-8">
+                        <div class="text-4xl mb-4">👥</div>
+                        <p class="text-gray-400 text-lg">Nenhum aluno registrado ainda!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const sortedStudents = [...centralDB.students].sort((a, b) => b.bestScore - a.bestScore);
+            
+            content.innerHTML = `
+                <div class="mb-4 flex justify-between items-center">
+                    <h3 class="text-xl font-bold text-white">👥 Lista de Alunos (${centralDB.students.length})</h3>
+                    <button onclick="exportStudentData()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-full text-sm transition-all duration-300">
+                        📊 Exportar Dados
+                    </button>
+                </div>
+                <div class="space-y-3">
+                    ${sortedStudents.map((student, index) => {
+                        const bestSession = centralDB.sessions.find(s => s.id === student.bestSession);
+                        return `
+                            <div class="bg-gray-800 rounded-xl p-4 border-2 border-gray-600">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <div class="text-lg font-bold text-white">${student.name}</div>
+                                        <div class="text-sm text-gray-400">Turma: ${student.class}</div>
+                                        <div class="text-sm text-gray-400">Sessões: ${student.totalSessions}</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-lg font-bold text-cyan-400">${student.bestScore} pts</div>
+                                        <div class="text-sm text-gray-400">Melhor Score</div>
+                                        ${bestSession ? `
+                                            <div class="text-xs text-gray-500 mt-1">
+                                                ${bestSession.coins} moedas • Nível ${bestSession.level}<br>
+                                                ${bestSession.completedPlanets.length}/5 planetas
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function displayClasses(content) {
+            const classes = [...new Set(centralDB.students.map(s => s.class))].sort();
+            
+            if (classes.length === 0) {
+                content.innerHTML = `
+                    <div class="text-center py-8">
+                        <div class="text-4xl mb-4">🏫</div>
+                        <p class="text-gray-400 text-lg">Nenhuma turma registrada ainda!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            content.innerHTML = classes.map(className => {
+                const classStudents = centralDB.students.filter(s => s.class === className);
+                const classSessions = centralDB.sessions.filter(s => s.class === className);
+                const avgScore = classSessions.length > 0 ? Math.round(classSessions.reduce((sum, s) => sum + s.score, 0) / classSessions.length) : 0;
+                const completionRate = classSessions.length > 0 ? Math.round((classSessions.filter(s => s.completedPlanets.length >= 5).length / classSessions.length) * 100) : 0;
+                
+                return `
+                    <div class="bg-gray-800 rounded-xl p-6 border-2 border-purple-400 mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-2xl font-bold text-purple-400">🏫 ${className}</h3>
+                            <div class="text-right">
+                                <div class="text-lg font-bold text-white">${classStudents.length} alunos</div>
+                                <div class="text-sm text-gray-400">${classSessions.length} sessões</div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div class="bg-gray-700 rounded-lg p-4 text-center">
+                                <div class="text-2xl font-bold text-yellow-400">${avgScore}</div>
+                                <div class="text-gray-300">Pontuação Média</div>
+                            </div>
+                            <div class="bg-gray-700 rounded-lg p-4 text-center">
+                                <div class="text-2xl font-bold text-green-400">${completionRate}%</div>
+                                <div class="text-gray-300">Taxa de Conclusão</div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <h4 class="font-bold text-white">Top 5 da Turma:</h4>
+                            ${classStudents.sort((a, b) => b.bestScore - a.bestScore).slice(0, 5).map((student, index) => `
+                                <div class="flex justify-between items-center bg-gray-700 rounded-lg p-3">
+                                    <div class="flex items-center space-x-3">
+                                        <span class="text-lg font-bold w-8">${index + 1}º</span>
+                                        <span class="text-white">${student.name}</span>
+                                    </div>
+                                    <div class="text-cyan-400 font-bold">${student.bestScore} pts</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function displayReports(content) {
+            content.innerHTML = `
+                <div class="space-y-6">
+                    <div class="bg-gray-800 rounded-xl p-6 border-2 border-blue-400">
+                        <h3 class="text-xl font-bold text-blue-400 mb-4">📈 Relatórios Disponíveis</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <button onclick="exportFullReport()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300">
+                                📊 Relatório Completo (Excel)
+                            </button>
+                            <button onclick="exportClassReport()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300">
+                                🏫 Relatório por Turma
+                            </button>
+                            <button onclick="exportStudentProgress()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300">
+                                👥 Progresso Individual
+                            </button>
+                            <button onclick="clearAllData()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300">
+                                🗑️ Limpar Todos os Dados
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-800 rounded-xl p-6 border-2 border-yellow-400">
+                        <h3 class="text-xl font-bold text-yellow-400 mb-4">📋 Instruções para Uso</h3>
+                        <div class="text-gray-300 space-y-2">
+                            <p><strong>• Relatório Completo:</strong> Exporta todos os dados em formato CSV para Excel</p>
+                            <p><strong>• Relatório por Turma:</strong> Dados organizados por turma</p>
+                            <p><strong>• Progresso Individual:</strong> Detalhes de cada aluno</p>
+                            <p><strong>• Limpar Dados:</strong> Remove todos os registros (use com cuidado!)</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function hideTeacherDashboard() {
+            document.getElementById('teacher-dashboard').classList.add('hidden');
+            document.getElementById('welcome-screen').classList.remove('hidden');
+        }
+
+        // Export Functions
+        function exportStudentData() {
+            const csvContent = generateCSV(centralDB.students, [
+                { key: 'name', label: 'Nome' },
+                { key: 'class', label: 'Turma' },
+                { key: 'bestScore', label: 'Melhor Pontuação' },
+                { key: 'totalSessions', label: 'Total de Sessões' },
+                { key: 'firstPlayed', label: 'Primeira Vez' },
+                { key: 'lastPlayed', label: 'Última Vez' }
+            ]);
+            downloadCSV(csvContent, 'alunos_etf.csv');
+        }
+
+        function exportFullReport() {
+            const csvContent = generateCSV(centralDB.sessions, [
+                { key: 'name', label: 'Nome' },
+                { key: 'class', label: 'Turma' },
+                { key: 'score', label: 'Pontuação' },
+                { key: 'coins', label: 'Moedas' },
+                { key: 'level', label: 'Nível' },
+                { key: 'playTime', label: 'Tempo (min)' },
+                { key: 'completedPlanets', label: 'Planetas Completados' },
+                { key: 'date', label: 'Data' }
+            ]);
+            downloadCSV(csvContent, 'relatorio_completo_etf.csv');
+        }
+
+        function exportClassReport() {
+            const classes = [...new Set(centralDB.students.map(s => s.class))];
+            let csvContent = 'Turma,Total Alunos,Total Sessões,Pontuação Média,Taxa Conclusão\n';
+            
+            classes.forEach(className => {
+                const classStudents = centralDB.students.filter(s => s.class === className);
+                const classSessions = centralDB.sessions.filter(s => s.class === className);
+                const avgScore = classSessions.length > 0 ? Math.round(classSessions.reduce((sum, s) => sum + s.score, 0) / classSessions.length) : 0;
+                const completionRate = classSessions.length > 0 ? Math.round((classSessions.filter(s => s.completedPlanets.length >= 5).length / classSessions.length) * 100) : 0;
+                
+                csvContent += `${className},${classStudents.length},${classSessions.length},${avgScore},${completionRate}%\n`;
+            });
+            
+            downloadCSV(csvContent, 'relatorio_turmas_etf.csv');
+        }
+
+        function exportStudentProgress() {
+            const csvContent = generateCSV(centralDB.sessions, [
+                { key: 'name', label: 'Nome' },
+                { key: 'class', label: 'Turma' },
+                { key: 'score', label: 'Pontuação' },
+                { key: 'coins', label: 'Moedas' },
+                { key: 'level', label: 'Nível' },
+                { key: 'playTime', label: 'Tempo (min)' },
+                { key: 'completedPlanets', label: 'Planetas' },
+                { key: 'date', label: 'Data' },
+                { key: 'timestamp', label: 'Horário Completo' }
+            ]);
+            downloadCSV(csvContent, 'progresso_individual_etf.csv');
+        }
+
+        function generateCSV(data, columns) {
+            const headers = columns.map(col => col.label).join(',');
+            const rows = data.map(item => 
+                columns.map(col => {
+                    let value = item[col.key];
+                    if (Array.isArray(value)) {
+                        value = value.length;
+                    }
+                    return `"${value}"`;
+                }).join(',')
+            );
+            return headers + '\n' + rows.join('\n');
+        }
+
+        function downloadCSV(csvContent, filename) {
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ ATENÇÃO: Isso irá apagar TODOS os dados dos alunos permanentemente!\n\nTem certeza que deseja continuar?')) {
+                if (confirm('🚨 ÚLTIMA CONFIRMAÇÃO: Todos os dados serão perdidos para sempre!\n\nClique OK apenas se tiver certeza absoluta!')) {
+                    centralDB = {
+                        students: [],
+                        sessions: [],
+                        leaderboard: []
+                    };
+                    saveToDatabase();
+                    alert('✅ Todos os dados foram removidos com sucesso!');
+                    showDashboardTab('overview');
+                }
+            }
+        }
+
+        function restartGame() {
+            gameState = {
+                coins: 0,
+                level: 1,
+                currentPlanet: '',
+                currentQuestionIndex: 0,
+                completedPlanets: [],
+                questions: [],
+                playerName: '',
+                playerClass: '',
+                startTime: null,
+                endTime: null,
+                currentSession: null
+            };
+            
+            document.getElementById('victory-screen').classList.add('hidden');
+            document.getElementById('leaderboard-screen').classList.add('hidden');
+            document.getElementById('teacher-dashboard').classList.add('hidden');
+            document.getElementById('welcome-screen').classList.remove('hidden');
+            document.getElementById('boss-planet').style.display = 'none';
+            document.getElementById('player-name').value = '';
+            document.getElementById('class-select').value = '';
+            document.getElementById('player-info').classList.add('hidden');
+            
+            // Reset planet buttons
+            const planetButtons = document.querySelectorAll('.planet-button');
+            planetButtons.forEach(button => {
+                button.classList.remove('bg-green-600', 'border-green-400');
+                const checkmark = button.querySelector('.completion-check');
+                if (checkmark) {
+                    checkmark.remove();
+                }
+            });
+            
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('coins').textContent = gameState.coins;
+            document.getElementById('level').textContent = gameState.level;
+        }
+
+        // Initialize game
+        createStars();
+        updateUI();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97806806a0be139e',t:'MTc1NjY4Mzk3Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
